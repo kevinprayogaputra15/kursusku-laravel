@@ -22,17 +22,13 @@ class CourseController extends Controller
                         ->orWhere('name', 'like', "%{$search}%");
                 });
             })
-            // Filter status hanya diterapkan jika nilainya dikenal aplikasi.
             ->when(in_array($status, $allowedStatuses, true),
                 fn ($query) => $query->where('status', $status))
             ->orderBy('name')
             ->paginate(10)
             ->withQueryString()
-            // Link pagination tidak boleh membawa partial=1 (agar tetap halaman penuh
-            // saat dibuka lewat klik kanan / tab baru).
             ->appends('partial', null);
 
-        // Satu query, dua response: halaman penuh atau hanya blok hasil (Ajax).
         if ($request->boolean('partial')) {
             return view('courses._results', compact('courses'));
         }
@@ -40,13 +36,18 @@ class CourseController extends Controller
         return view('courses.index', compact('courses', 'search', 'status'));
     }
 
+    // Tambah kursus hanya untuk Admin
     public function create()
     {
+        abort_unless(auth()->user()?->isAdmin(), 403);
+
         return view('courses.create');
     }
 
     public function store(StoreCourseRequest $request)
     {
+        abort_unless(auth()->user()?->isAdmin(), 403);
+
         Course::create($request->validated());
 
         return to_route('courses.index')
@@ -58,11 +59,13 @@ class CourseController extends Controller
         return view('courses.show', compact('course'));
     }
 
+    // Edit bisa dilakukan Admin dan Operator
     public function edit(Course $course)
     {
         return view('courses.edit', compact('course'));
     }
 
+    // Update bisa dilakukan Admin dan Operator
     public function update(UpdateCourseRequest $request, Course $course)
     {
         $course->update($request->validated());
@@ -71,8 +74,11 @@ class CourseController extends Controller
             ->with('success', 'Kursus berhasil diperbarui.');
     }
 
+    // Hapus kursus hanya untuk Admin
     public function destroy(Course $course)
     {
+        abort_unless(auth()->user()?->isAdmin(), 403);
+
         $course->delete();
 
         return to_route('courses.index')

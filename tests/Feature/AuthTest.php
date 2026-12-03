@@ -26,6 +26,7 @@ class AuthTest extends TestCase
             'name' => 'Admin Uji',
             'email' => 'admin@kursusku.test',
             'password' => 'Admin12345',
+            'role' => 'admin',
         ], $override));
     }
 
@@ -271,13 +272,18 @@ class AuthTest extends TestCase
 
     // ---- 7. Semua fitur navigasi tetap bisa diakses ----
 
-    public function test_halaman_navigasi_lama_tetap_dapat_diakses(): void
+    public function test_halaman_navigasi_staf_dapat_diakses_setelah_login(): void
     {
-        foreach (['home', 'courses.index', 'courses.create', 'enrollments.index', 'enrollments.create'] as $name) {
+        $this->actingAs($this->makeUser());
+
+        foreach (['home', 'courses.index', 'courses.create', 'enrollments.index', 'enrollments.create', 'participants.index'] as $name) {
             $this->get(route($name))->assertOk();
         }
+    }
 
-        $this->get('/pendaftaran')->assertRedirect('/enrollments/create');
+    public function test_url_lama_pendaftaran_diarahkan_ke_form_publik(): void
+    {
+        $this->get('/pendaftaran')->assertRedirect('/daftar');
     }
 
     // ---- 8. Ubah / Reset Password dari halaman Profil Saya ----

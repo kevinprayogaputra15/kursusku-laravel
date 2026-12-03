@@ -20,22 +20,31 @@
                        href="{{ route('home') }}">Beranda</a>
                 </li>
                 <li class="nav-item">
-                    <a @class(['nav-link', 'active' => request()->routeIs('courses.*')])
-                       href="{{ route('courses.index') }}">Daftar Kursus</a>
-                </li>
-                <li class="nav-item">
-                    <a @class(['nav-link', 'active' => request()->routeIs('enrollments.create', 'enrollments.store')])
-                       href="{{ route('enrollments.create') }}">Pendaftaran</a>
-                </li>
-                <li class="nav-item">
-                    <a @class(['nav-link', 'active' => request()->routeIs('enrollments.index')])
-                       href="{{ route('enrollments.index') }}">Laporan Enrollment</a>
+                    <a @class(['nav-link', 'active' => request()->routeIs('registration.*')])
+                       href="{{ route('registration.create') }}">Daftar Kursus</a>
                 </li>
 
                 @auth
                     <li class="nav-item">
+                        <a @class(['nav-link', 'active' => request()->routeIs('courses.*')])
+                           href="{{ route('courses.index') }}">Course</a>
+                    </li>
+                    <li class="nav-item">
+                        <a @class(['nav-link', 'active' => request()->routeIs('participants.*')])
+                           href="{{ route('participants.index') }}">Participant</a>
+                    </li>
+                    <li class="nav-item">
+                        <a @class(['nav-link', 'active' => request()->routeIs('enrollments.*')])
+                           href="{{ route('enrollments.index') }}">Enrollment</a>
+                    </li>
+                    <li class="nav-item">
                         <a @class(['nav-link', 'active' => request()->routeIs('dashboard')])
                            href="{{ route('dashboard') }}">Dashboard</a>
+                    </li>
+                    <li class="nav-item ms-lg-2">
+                        <span class="badge {{ auth()->user()->isAdmin() ? 'text-bg-danger' : 'text-bg-info' }}">
+                            {{ strtoupper(auth()->user()->role) }}
+                        </span>
                     </li>
                     <li class="nav-item ms-lg-2 mt-2 mt-lg-0">
                         <form method="POST" action="{{ route('logout') }}">
@@ -47,7 +56,7 @@
                     </li>
                 @else
                     <li class="nav-item ms-lg-2 mt-2 mt-lg-0">
-                        <a href="{{ route('login') }}" class="btn btn-sm btn-primary">Masuk</a>
+                        <a href="{{ route('login') }}" class="btn btn-sm btn-primary">Masuk Staf</a>
                     </li>
                 @endauth
             </ul>

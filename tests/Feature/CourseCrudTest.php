@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Course;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -13,6 +14,13 @@ use Tests\TestCase;
 class CourseCrudTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // Sejak UAS 15 route course hanya untuk staf: login sebagai admin.
+        $this->actingAs(User::factory()->create(['role' => 'admin']));
+    }
 
     private function validData(array $override = []): array
     {

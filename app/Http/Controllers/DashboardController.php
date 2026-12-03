@@ -24,7 +24,9 @@ class DashboardController extends Controller
             ->limit(5)
             ->get();
 
-        return view('dashboard', [
+        $view = $request->user()->isAdmin() ? 'dashboard.admin' : 'dashboard.operator';
+
+        return view($view, [
             'user' => $request->user(),
             'stats' => $stats,
             'recentEnrollments' => $recentEnrollments,

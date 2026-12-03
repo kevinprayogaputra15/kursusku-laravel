@@ -65,4 +65,13 @@ class EnrollmentController extends Controller
         return redirect()->route('enrollments.index')
             ->with('success', 'Enrollment berhasil disimpan.');
     }
+
+    /** Hanya admin (dibatasi di route): batalkan/hapus enrollment. */
+    public function destroy(Enrollment $enrollment)
+    {
+        $enrollment->delete();
+
+        return redirect()->route('enrollments.index')
+            ->with('success', 'Enrollment berhasil dihapus.');
+    }
 }

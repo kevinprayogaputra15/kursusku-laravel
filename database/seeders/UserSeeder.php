@@ -8,19 +8,30 @@ use Illuminate\Database\Seeder;
 class UserSeeder extends Seeder
 {
     /**
-     * Akun admin awal. Password ditulis polos di sini, lalu otomatis di-hash
-     * oleh cast 'hashed' pada model User (tersimpan sebagai hash di database).
-     * Aman dijalankan berulang (updateOrCreate pada username).
+     * Akun staf awal (password otomatis di-hash oleh cast 'hashed').
+     *   Admin    : admin@kursusku.test    / Admin12345
+     *   Operator : operator@kursusku.test / Operator12345
+     * Aman dijalankan berulang (updateOrCreate pada email).
      */
     public function run(): void
     {
         User::updateOrCreate(
-            ['username' => 'admin'],
+            ['email' => 'admin@kursusku.test'],
             [
                 'name' => 'Admin KursusKu',
-                'email' => 'admin@kursusku.test',
-                'password' => 'admin12345',
-                'role' => 'admin',
+                'username' => 'admin',
+                'password' => 'Admin12345',
+                'role' => User::ROLE_ADMIN,
+            ],
+        );
+
+        User::updateOrCreate(
+            ['email' => 'operator@kursusku.test'],
+            [
+                'name' => 'Operator KursusKu',
+                'username' => 'operator',
+                'password' => 'Operator12345',
+                'role' => User::ROLE_OPERATOR,
             ],
         );
     }

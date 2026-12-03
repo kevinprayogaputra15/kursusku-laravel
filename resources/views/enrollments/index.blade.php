@@ -22,19 +22,30 @@
                         <th>Course</th>
                         <th>Start Date</th>
                         <th>Status</th>
+                        @if (auth()->user()->isAdmin())<th>Aksi</th>@endif
                     </tr>
                 </thead>
                 <tbody>
                 @forelse ($enrollments as $enrollment)
                     <tr>
-                        <td>{{ $enrollment->participant->name }}</td>
+                        <td><x-participant-photo :participant="$enrollment->participant" :size="32" class="me-2" />{{ $enrollment->participant->name }}</td>
                         <td>{{ $enrollment->course->name }}</td>
                         <td>{{ $enrollment->course->start_date->format('d/m/Y') }}</td>
                         <td><span class="kk-status kk-status-{{ $enrollment->status }}">{{ $enrollment->status }}</span></td>
+                        @if (auth()->user()->isAdmin())
+                            <td>
+                                <form method="POST" action="{{ route('enrollments.destroy', $enrollment) }}"
+                                      onsubmit="return confirm('Hapus enrollment ini?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Hapus</button>
+                                </form>
+                            </td>
+                        @endif
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="4" class="text-center py-4 text-muted">Belum ada enrollment.</td>
+                        <td colspan="5" class="text-center py-4 text-muted">Belum ada enrollment.</td>
                     </tr>
                 @endforelse
                 </tbody>
