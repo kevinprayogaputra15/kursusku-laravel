@@ -31,6 +31,18 @@ class UpdateCourseRequest extends FormRequest
             'quota' => ['required', 'integer', 'between:1,500'],
             'start_date' => ['required', 'date'],
             'status' => ['required', 'in:draft,open,closed'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'remove_image' => ['nullable', 'boolean'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'image.image' => 'Foto Course harus berupa gambar.',
+            'image.mimes' => 'Foto Course harus berformat JPG, JPEG, PNG, atau WEBP.',
+            'image.max' => 'Ukuran foto Course maksimal 2 MB.',
+            'image.uploaded' => 'Foto gagal diunggah. Pastikan ukurannya maksimal 2 MB.',
         ];
     }
 }

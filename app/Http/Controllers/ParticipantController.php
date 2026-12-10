@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Participant;
+use App\Services\ActivityLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -82,6 +83,9 @@ class ParticipantController extends Controller
             Storage::disk('public')->delete($oldPhoto);
         }
 
+        ActivityLogger::log('UPDATE', 'Participant', $participant->id,
+            "Memperbarui participant {$participant->name}.");
+
         return to_route('participants.show', $participant)
             ->with('success', 'Data Participant berhasil diperbarui.');
     }
@@ -93,7 +97,12 @@ class ParticipantController extends Controller
             Storage::disk('public')->delete($participant->photo);
         }
 
+        $name = $participant->name;
+        $id = $participant->id;
+
         $participant->delete();
+
+        ActivityLogger::log('DELETE', 'Participant', $id, "Menghapus participant {$name}.");
 
         return to_route('participants.index')
             ->with('success', 'Participant berhasil dihapus.');

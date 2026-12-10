@@ -48,6 +48,13 @@ class HomeController extends Controller
             'enrollments' => Enrollment::count(),
         ];
 
-        return view('home', compact('siteName', 'featured', 'stats'));
+        // UAS 16 - Katalog: course berstatus open lengkap dengan foto.
+        $catalog = Course::where('status', 'open')
+            ->withCount('enrollments')
+            ->orderBy('start_date')
+            ->limit(9)
+            ->get();
+
+        return view('home', compact('siteName', 'featured', 'stats', 'catalog'));
     }
 }

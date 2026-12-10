@@ -6,6 +6,7 @@ use App\Http\Requests\PublicRegistrationRequest;
 use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Participant;
+use App\Services\ActivityLogger;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -66,11 +67,15 @@ class PublicRegistrationController extends Controller
                     $participant->update(['photo' => $storedPhoto]);
                 }
 
-                Enrollment::create([
+                $enrollment = Enrollment::create([
                     'participant_id' => $participant->id,
                     'course_id' => $course->id,
                     'status' => 'registered',
                 ]);
+
+                // Pendaftaran publik: user_id kosong (visitor tanpa login).
+                ActivityLogger::log('CREATE', 'Enrollment', $enrollment->id,
+                    "Pendaftaran publik: {$participant->name} ke Course {$course->name}.");
             });
         } catch (UniqueConstraintViolationException) {
             // Pengaman terakhir (klik ganda / dua request bersamaan).

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Participant;
+use App\Services\ActivityLogger;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -60,7 +61,11 @@ class EnrollmentController extends Controller
 
         $data['status'] = 'registered';
 
-        Enrollment::create($data);
+        $enrollment = Enrollment::create($data);
+        $enrollment->load(['participant', 'course']);
+
+        ActivityLogger::log('CREATE', 'Enrollment', $enrollment->id,
+            "Mendaftarkan {$enrollment->participant->name} ke Course {$enrollment->course->name}.");
 
         return redirect()->route('enrollments.index')
             ->with('success', 'Enrollment berhasil disimpan.');
@@ -69,7 +74,13 @@ class EnrollmentController extends Controller
     /** Hanya admin (dibatasi di route): batalkan/hapus enrollment. */
     public function destroy(Enrollment $enrollment)
     {
+        $enrollment->load(['participant', 'course']);
+        $id = $enrollment->id;
+        $label = "{$enrollment->participant->name} dari Course {$enrollment->course->name}";
+
         $enrollment->delete();
+
+        ActivityLogger::log('DELETE', 'Enrollment', $id, "Menghapus enrollment {$label}.");
 
         return redirect()->route('enrollments.index')
             ->with('success', 'Enrollment berhasil dihapus.');

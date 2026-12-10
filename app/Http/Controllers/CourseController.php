@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreCourseRequest;
 use App\Http\Requests\UpdateCourseRequest;
 use App\Models\Course;
+use App\Services\ActivityLogger;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class CourseController extends Controller
 {
@@ -48,7 +50,16 @@ class CourseController extends Controller
     {
         abort_unless(auth()->user()?->isAdmin(), 403);
 
-        Course::create($request->validated());
+        $data = $request->safe()->except(['image', 'remove_image']);
+
+        if ($request->hasFile('image')) {
+            $data['image'] = $request->file('image')->store('courses', 'public');
+        }
+
+        $course = Course::create($data);
+
+        ActivityLogger::log('CREATE', 'Course', $course->id,
+            "Menambahkan Course {$course->code} - {$course->name}.");
 
         return to_route('courses.index')
             ->with('success', 'Kursus berhasil ditambahkan.');
@@ -68,7 +79,25 @@ class CourseController extends Controller
     // Update bisa dilakukan Admin dan Operator
     public function update(UpdateCourseRequest $request, Course $course)
     {
-        $course->update($request->validated());
+        $data = $request->safe()->except(['image', 'remove_image']);
+        $oldImage = $course->image;
+        $newImage = $oldImage;
+
+        if ($request->hasFile('image')) {
+            $newImage = $request->file('image')->store('courses', 'public');
+        } elseif ($request->boolean('remove_image')) {
+            $newImage = null;
+        }
+
+        $course->update($data + ['image' => $newImage]);
+
+        // Foto lama dihapus SETELAH foto baru berhasil disimpan.
+        if ($oldImage && $oldImage !== $newImage) {
+            Storage::disk('public')->delete($oldImage);
+        }
+
+        ActivityLogger::log('UPDATE', 'Course', $course->id,
+            "Memperbarui Course {$course->code} - {$course->name}.");
 
         return to_route('courses.show', $course)
             ->with('success', 'Kursus berhasil diperbarui.');
@@ -79,7 +108,17 @@ class CourseController extends Controller
     {
         abort_unless(auth()->user()?->isAdmin(), 403);
 
+        $label = "{$course->code} - {$course->name}";
+        $id = $course->id;
+        $image = $course->image;
+
         $course->delete();
+
+        if ($image) {
+            Storage::disk('public')->delete($image);
+        }
+
+        ActivityLogger::log('DELETE', 'Course', $id, "Menghapus Course {$label}.");
 
         return to_route('courses.index')
             ->with('success', 'Kursus berhasil dihapus.');

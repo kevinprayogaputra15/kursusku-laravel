@@ -6,7 +6,7 @@
 <div class="container py-4" style="max-width: 760px">
     <h1 class="h3 mb-3">Tambah Kursus</h1>
 
-    <form method="POST" action="{{ route('courses.store') }}" class="card card-body" novalidate>
+    <form method="POST" action="{{ route('courses.store') }}" class="card card-body" enctype="multipart/form-data" novalidate>
         @csrf
 
         <div class="mb-3">
@@ -33,6 +33,17 @@
             @error('description')
                 <div class="invalid-feedback">{{ $message }}</div>
             @enderror
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="image">Foto Course</label>
+            <input class="form-control @error('image') is-invalid @enderror" id="image" type="file" name="image"
+                   accept="image/jpeg,image/png,image/webp">
+            <div class="form-text text-secondary">JPG, JPEG, PNG, atau WEBP. Maksimal 2 MB. Boleh dikosongkan.</div>
+            @error('image')
+                <div class="invalid-feedback d-block">{{ $message }}</div>
+            @enderror
+            <img id="image-preview" src="" alt="Pratinjau foto" class="img-fluid rounded-3 mt-2 d-none" style="max-height: 200px">
         </div>
 
         <div class="row">
@@ -85,3 +96,15 @@
     </form>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+document.getElementById('image')?.addEventListener('change', function () {
+    const img = document.getElementById('image-preview');
+    const file = this.files && this.files[0];
+    if (!file) { img.classList.add('d-none'); return; }
+    img.src = URL.createObjectURL(file);
+    img.classList.remove('d-none');
+});
+</script>
+@endpush

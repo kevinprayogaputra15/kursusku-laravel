@@ -9,7 +9,7 @@
         <a href="{{ route('courses.show', $course) }}" class="btn btn-outline-secondary">Batal</a>
     </div>
 
-    <form method="POST" action="{{ route('courses.update', $course) }}" class="card shadow-sm" novalidate>
+    <form method="POST" action="{{ route('courses.update', $course) }}" class="card shadow-sm" enctype="multipart/form-data" novalidate>
         @csrf
         @method('PUT')
 
@@ -41,6 +41,29 @@
                 @error('description')
                     <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="image">Foto Course</label>
+                <div class="mb-2">
+                    <img id="image-preview" src="{{ $course->image_url }}" alt="Foto {{ $course->name }}"
+                         class="img-fluid rounded-3" style="max-height: 200px">
+                </div>
+                <input type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp"
+                       class="form-control @error('image') is-invalid @enderror">
+                <div class="form-text text-secondary">
+                    Kosongkan bila tidak ingin mengganti foto. JPG, JPEG, PNG, atau WEBP, maksimal 2 MB.
+                </div>
+                @error('image')
+                    <div class="invalid-feedback d-block">{{ $message }}</div>
+                @enderror
+                @if ($course->hasImage())
+                    <div class="form-check mt-2">
+                        <input type="hidden" name="remove_image" value="0">
+                        <input class="form-check-input" type="checkbox" id="remove_image" name="remove_image" value="1">
+                        <label class="form-check-label text-secondary" for="remove_image">Hapus foto saat ini</label>
+                    </div>
+                @endif
             </div>
 
             <div class="row">
@@ -101,3 +124,12 @@
     </form>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+document.getElementById('image')?.addEventListener('change', function () {
+    const file = this.files && this.files[0];
+    if (file) document.getElementById('image-preview').src = URL.createObjectURL(file);
+});
+</script>
+@endpush

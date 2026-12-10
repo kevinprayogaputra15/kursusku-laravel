@@ -7,6 +7,7 @@
                 <table class="table table-striped mb-0">
                     <thead>
                         <tr>
+                            <th style="width:96px">Foto</th>
                             <th>Kode</th>
                             <th>Nama</th>
                             <th>Biaya</th>
@@ -20,6 +21,12 @@
                     <tbody>
                     @forelse ($courses as $course)
                         <tr>
+                            <td>
+                                <img src="{{ $course->image_url }}" alt="Foto {{ $course->name }}"
+                                     width="72" height="48" loading="lazy"
+                                     class="rounded-3 border object-fit-cover"
+                                     style="width:72px;height:48px;object-fit:cover">
+                            </td>
                             <td>{{ $course->code }}</td>
                             <td>{{ $course->name }}</td>
                             <td>
@@ -72,7 +79,7 @@
 
                     @empty
                         <tr>
-                            <td colspan="7"
+                            <td colspan="8"
                                 class="text-center text-muted py-4">
                                 Tidak ada kursus yang sesuai pencarian/filter.
                             </td>

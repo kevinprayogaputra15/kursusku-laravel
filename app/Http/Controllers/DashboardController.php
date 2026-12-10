@@ -5,12 +5,13 @@ namespace App\Http\Controllers;
 use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Participant;
+use App\Services\DashboardAnalytics;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
     /** Halaman "Profil Saya / Dashboard" setelah berhasil login. */
-    public function index(Request $request)
+    public function index(Request $request, DashboardAnalytics $analytics)
     {
         $stats = [
             'courses' => Course::count(),
@@ -30,6 +31,9 @@ class DashboardController extends Controller
             'user' => $request->user(),
             'stats' => $stats,
             'recentEnrollments' => $recentEnrollments,
+            'kpis' => $analytics->kpis(),
+            'chartPerCourse' => $analytics->enrollmentPerCourse(),
+            'chartTrend' => $analytics->enrollmentTrend(),
         ]);
     }
 }

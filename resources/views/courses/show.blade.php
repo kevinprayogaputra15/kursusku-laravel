@@ -19,6 +19,8 @@
     </div>
 
     <div class="card shadow-sm">
+        <img src="{{ $course->image_url }}" alt="Foto {{ $course->name }}"
+             class="w-100" style="max-height: 360px; object-fit: cover; border: 0">
         <div class="card-body">
             <dl class="row mb-0">
                 <dt class="col-sm-3">Kode</dt>
@@ -34,7 +36,7 @@
                 <dd class="col-sm-9">Rp {{ number_format($course->fee, 0, ',', '.') }}</dd>
 
                 <dt class="col-sm-3">Kuota</dt>
-                <dd class="col-sm-9">{{ $course->quota }} peserta</dd>
+                <dd class="col-sm-9">{{ $course->quota }} peserta ({{ $course->enrollments()->count() }} terdaftar)</dd>
 
                 <dt class="col-sm-3">Tanggal Mulai</dt>
                 <dd class="col-sm-9">{{ $course->start_date?->format('d-m-Y') }}</dd>

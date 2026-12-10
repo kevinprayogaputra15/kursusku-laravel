@@ -21,4 +21,5 @@
 </div>
 
 @include('dashboard._shared')
+@include('dashboard._analytics')
 @endsection

@@ -37,6 +37,16 @@
                         <a @class(['nav-link', 'active' => request()->routeIs('enrollments.*')])
                            href="{{ route('enrollments.index') }}">Enrollment</a>
                     </li>
+                    @if (auth()->user()->isAdmin())
+                        <li class="nav-item">
+                            <a @class(['nav-link', 'active' => request()->routeIs('staff.*')])
+                               href="{{ route('staff.index') }}">Akun Staf</a>
+                        </li>
+                        <li class="nav-item">
+                            <a @class(['nav-link', 'active' => request()->routeIs('admin.activity-logs.*')])
+                               href="{{ route('admin.activity-logs.index') }}">Audit Log</a>
+                        </li>
+                    @endif
                     <li class="nav-item">
                         <a @class(['nav-link', 'active' => request()->routeIs('dashboard')])
                            href="{{ route('dashboard') }}">Dashboard</a>
